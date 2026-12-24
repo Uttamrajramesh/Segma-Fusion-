@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SegmaFusion Lite — AI-powered satellite image segmentation with U-Net and the DeepGlobe dataset.">
+
+    <title>{% block title %}SegmaFusion Lite{% endblock %}</title>
+
+    <meta name="theme-color" content="#fbfaff">
+    <script>
+        (function () {
+            var theme = "light";
+            try {
+                var saved = localStorage.getItem("segma-theme");
+                if (saved === "dark" || saved === "light") theme = saved;
+            } catch (error) {}
+            document.documentElement.setAttribute("data-theme", theme);
+            document.documentElement.style.colorScheme = theme;
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
+    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='loader.css', v='6') }}">
+</head>
+
+<body class="auth-body">
+
+<button
+    class="theme-toggle theme-toggle--floating"
+    type="button"
+    data-theme-toggle
+    aria-label="Switch to dark theme"
+    aria-pressed="false"
+    title="Switch to dark theme"
+>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.7 8.7 0 1 0 10.9 10.9Z"/>
+    </svg>
+</button>
+
+<main class="auth-page">
+
+    <!-- Brand side -->
+    <section class="auth-brand" aria-label="About SegmaFusion">
+
+        <div class="auth-logo">
+            <img src="{{ url_for('static', filename='logo.svg') }}" alt="SegmaFusion logo">
+            <span class="auth-wordmark">Segma<span>Fusion</span></span>
+            <span class="lite">Lite</span>
+        </div>
+
+        <div class="auth-brand-copy">
+            <span class="eyebrow">{% block brand_eyebrow %}Satellite image intelligence{% endblock %}</span>
+
+            <h1>
+                {% block brand_title %}See every pixel<br>as <span>insight.</span>{% endblock %}
+            </h1>
+
+            <p>
+                {% block brand_text %}
+                A focused research workspace for pixel-level land-cover
+                segmentation. Upload satellite imagery, run the trained
+                U-Net model and explore the DeepGlobe dataset.
+                {% endblock %}
+            </p>
+
+            <ul class="auth-points">
+                <li>U-Net semantic segmentation with 7 land-cover classes</li>
+                <li>DeepGlobe satellite imagery and ground-truth masks</li>
+                <li>Class distribution, overlay and legend for every result</li>
+            </ul>
+
+            <div class="auth-stats" aria-hidden="true">
+                <div>
+                    <strong>7</strong>
+                    <span>land-cover classes</span>
+                </div>
+                <div>
+                    <strong>256²</strong>
+                    <span>model input</span>
+                </div>
+                <div>
+                    <strong>U-Net</strong>
+                    <span>architecture</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-brand-foot">DeepGlobe · U-Net · SegmaFusion AI platform</div>
+
+    </section>
+
+    <!-- Form side -->
+    <section class="auth-form-side">
+
+        <div class="auth-card">
+
+            <div class="auth-card-brand">
+                <img src="{{ url_for('static', filename='logo.svg') }}" alt="SegmaFusion logo">
+                <span>Segma<em>Fusion</em></span>
+                <span class="lite">Lite</span>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" id="flashStack">
+                        {% for category, message in messages %}
+                            {% set flash_class = category if category in ["success", "error", "warning", "info"] else "info" %}
+                            <div class="flash flash-{{ flash_class }}" role="status">
+                                <span>{{ message }}</span>
+                                <button type="button" class="flash-close" aria-label="Dismiss message">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <span class="eyebrow eyebrow-purple">{% block form_eyebrow %}Welcome back{% endblock %}</span>
+            <h2>{% block form_title %}Sign in to your account{% endblock %}</h2>
+            <p class="auth-subtitle">{% block form_text %}Enter your credentials to open your workspace.{% endblock %}</p>
+
+            {% block form %}{% endblock %}
+
+            <p class="auth-note">
+                {% block auth_note %}
+                Secure access with hashed passwords. Your images and results
+                stay inside this local SegmaFusion workspace.
+                {% endblock %}
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% include 'loader.html' %}
+
+<script src="{{ url_for('static', filename='theme.js', v='1') }}"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script src="{{ url_for('static', filename='loader.js', v='5') }}"></script>
+
+</body>
+</html>

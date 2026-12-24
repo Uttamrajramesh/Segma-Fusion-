@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Segmentation Result | SegmaFusion Lite{% endblock %}
+{% block breadcrumb %}Results{% endblock %}
+{% block heading %}Segmentation Result{% endblock %}
+
+{% block content %}
+
+<!-- Result header -->
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">U-Net prediction</span>
+
+        <h1>Land-cover <span class="accent">segmentation</span> result</h1>
+
+        <p>
+            The original satellite image, the predicted class mask and a
+            blended overlay are shown below. All percentages describe the
+            predicted pixel composition of this image.
+        </p>
+
+        <div class="result-meta">
+            {% if prediction %}
+                <span class="badge badge-purple">Analysis #{{ prediction.id }}</span>
+                <span class="badge">{{ prediction.created_display }}</span>
+            {% else %}
+                <span class="badge badge-purple">Unsaved result</span>
+            {% endif %}
+            <span class="badge badge-cyan">{{ total_pixels|comma }} model pixels</span>
+            <span class="badge">7 classes</span>
+            <span class="badge">U-Net CNN</span>
+        </div>
+    </div>
+</section>
+
+<!-- Images -->
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Segmentation visualisation</h2>
+            <p>Click “Open full size” to inspect any image at full resolution.</p>
+        </div>
+    </div>
+
+    <div class="result-image-grid">
+
+        <article class="result-image-card">
+            <figure>
+                <img
+                    src="{{ url_for('uploaded_file', filename=original_image) }}"
+                    alt="Original uploaded satellite image"
+                >
+                <figcaption>
+                    <span>Original image</span>
+                    <a href="{{ url_for('uploaded_file', filename=original_image) }}"
+                       target="_blank" rel="noopener">Open full size &nearr;</a>
+                </figcaption>
+            </figure>
+            <p class="result-image-note">
+                The uploaded satellite image. Model input is resized to
+                256 × 256; this view keeps the original resolution.
+            </p>
+        </article>
+
+        <article class="result-image-card">
+            <figure>
+                <img
+                    src="{{ url_for('static', filename=mask_image) }}"
+                    alt="Predicted land-cover segmentation mask"
+                >
+                <figcaption>
+                    <span>Predicted mask</span>
+                    <a href="{{ url_for('static', filename=mask_image) }}"
+                       target="_blank" rel="noopener">Open full size &nearr;</a>
+                </figcaption>
+            </figure>
+            <p class="result-image-note">
+                One colour per predicted land-cover class. Colours match the
+                legend below.
+            </p>
+        </article>
+
+        <article class="result-image-card">
+            <figure>
+                <img
+                    src="{{ url_for('static', filename=overlay_image) }}"
+                    alt="Segmentation mask blended over the original satellite image"
+                >
+                <figcaption>
+                    <span>Overlay</span>
+                    <a href="{{ url_for('static', filename=overlay_image) }}"
+                       target="_blank" rel="noopener">Open full size &nearr;</a>
+                </figcaption>
+            </figure>
+            <p class="result-image-note">
+                Predicted classes blended over the original image for spatial
+                context.
+            </p>
+        </article>
+
+    </div>
+
+    <div class="dominant-callout">
+        <span
+            class="dominant-swatch {{ 'swatch-dark' if dominant_class.name == 'Unknown' }}"
+            style="background: {{ dominant_class.color }};"
+            aria-hidden="true"
+        ></span>
+        <div>
+            <strong>Dominant class: {{ dominant_class.name }}</strong>
+            <span>
+                {{ dominant_class.percentage }}% of predicted pixels
+                ({{ dominant_class.pixels|comma }} pixels)
+            </span>
+        </div>
+    </div>
+</section>
+
+<!-- Distribution -->
+<section class="section">
+    <div class="grid-two">
+
+        <div class="card">
+            <div class="card-title">
+                <div>
+                    <h2>Class-wise pixel distribution</h2>
+                    <p>Share of the 256 × 256 model output per class.</p>
+                </div>
+            </div>
+
+            <div class="distribution">
+                {% for item in class_rows %}
+                    <div class="dist-row">
+                        <div class="dist-label">
+                            <span
+                                class="swatch {{ 'swatch-dark' if item.name == 'Unknown' }}"
+                                style="background: {{ item.color }};"
+                                aria-hidden="true"
+                            ></span>
+                            {{ item.name }}
+                        </div>
+
+                        <div class="dist-track"
+                             role="img"
+                             aria-label="{{ item.name }}: {{ item.percentage }}% of pixels">
+                            <div
+                                class="dist-bar"
+                                style="--value: {{ item.percentage }}%; --bar-color: {{ item.color }};"
+                            ></div>
+                        </div>
+
+                        <div class="dist-value">
+                            {{ item.percentage }}%
+                            <small>{{ item.pixels|comma }} px</small>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <p class="data-note">
+                <strong>Reading these numbers:</strong> percentages are the
+                share of predicted pixels assigned to each class. They are
+                <strong>not</strong> model accuracy, precision or confidence.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <div>
+                    <h2>Colour legend</h2>
+                    <p>Seven land-cover classes used by the model.</p>
+                </div>
+            </div>
+
+            <div class="legend-grid" style="grid-template-columns: 1fr;">
+                {% for item in class_rows %}
+                    <div class="legend-item">
+                        <span
+                            class="swatch {{ 'swatch-dark' if item.name == 'Unknown' }}"
+                            style="background: {{ item.color }};"
+                            aria-hidden="true"
+                        ></span>
+                        <span>
+                            <strong>{{ item.name }} — {{ item.percentage }}%</strong>
+                            <span>{{ item.description }}</span>
+                        </span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Explanation -->
+<section class="section">
+    <div class="card explanation">
+        <div class="card-title">
+            <div>
+                <h2>What this result means</h2>
+                <p>Interpreting the predicted mask.</p>
+            </div>
+        </div>
+
+        <p>
+            The U-Net assigned <span class="accent">{{ dominant_class.percentage }}%</span>
+            of the image's pixels to <span class="accent">{{ dominant_class.name }}</span>,
+            making it the dominant predicted land-cover class. The remaining
+            pixels are split across the other classes shown in the chart above.
+        </p>
+
+        <p>
+            Use the predicted mask to see where each class appears, and the
+            overlay to compare those regions against the original satellite
+            image. Because the model predicts one class per pixel, small
+            scattered regions can appear in the output.
+        </p>
+
+        <p>
+            All figures come from this prediction only. They describe the
+            composition of the output mask and should not be presented as
+            model accuracy or confidence.
+        </p>
+    </div>
+</section>
+
+<!-- Actions -->
+<section class="section">
+    <div class="card" style="display: flex; flex-wrap: wrap; align-items: center; gap: 11px;">
+        <a href="{{ url_for('satellite') }}" class="btn btn-primary">
+            Upload another image <span class="arrow">&rarr;</span>
+        </a>
+        <a href="{{ url_for('dataset') }}" class="btn btn-secondary">Explore dataset</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Back to dashboard</a>
+    </div>
+</section>
+
+{% endblock %}

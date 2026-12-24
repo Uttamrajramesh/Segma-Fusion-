@@ -3,7 +3,7 @@ import cv2
 import matplotlib.pyplot as plt
 
 # Dataset folder location
-DATASET_DIR = Path(__file__).resolve().parent.parent / "Dataset" / "DeepGlobe"
+DATASET_DIR = Path(__file__).resolve().parent.parent / "Dataaset" / "DeepGlobe"
 
 # Training images folder
 TRAIN_DIR = DATASET_DIR / "train"

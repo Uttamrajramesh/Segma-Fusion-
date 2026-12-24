@@ -1,6 +1,6 @@
 /* =====================================
-   SEGMAFUSION - AI BRAIN LOADER
-===================================== */
+   SEGMAFUSION — light AI brain loader
+   ===================================== */
 
 #segma-loader {
     position: fixed;
@@ -13,18 +13,30 @@
 
     background:
         radial-gradient(
-            ellipse at center,
-            rgba(67, 20, 100, 0.22),
-            transparent 55%
+            ellipse at 50% 42%,
+            rgba(139, 92, 246, 0.16),
+            transparent 58%
         ),
-        #050309;
+        radial-gradient(
+            ellipse at 82% 88%,
+            rgba(6, 182, 212, 0.1),
+            transparent 46%
+        ),
+        #fbfaff;
 
-    opacity: 1;
-    visibility: visible;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
 
     transition:
-        opacity 0.45s ease,
-        visibility 0.45s ease;
+        opacity 0.35s ease,
+        visibility 0.35s ease;
+}
+
+#segma-loader.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
 }
 
 #segma-loader.loader-hidden {
@@ -57,8 +69,8 @@
     left: 17.5%;
     top: 17.5%;
 
-    background: #a020f0;
-    opacity: 0.12;
+    background: #a855f7;
+    opacity: 0.18;
     filter: blur(85px);
     border-radius: 50%;
 
@@ -82,11 +94,11 @@
 .neural-path {
     fill: none;
 
-    stroke: #d879ff;
-    stroke-width: 1.5;
+    stroke: #a855f7;
+    stroke-width: 1.6;
     stroke-linecap: round;
 
-    opacity: 0.45;
+    opacity: 0.5;
 
     stroke-dasharray: 12 18;
 
@@ -94,9 +106,9 @@
 }
 
 .neural-path.bright {
-    stroke: #f0a2ff;
-    stroke-width: 2.2;
-    opacity: 0.85;
+    stroke: #7c3aed;
+    stroke-width: 2.3;
+    opacity: 0.9;
 
     animation-duration: 1.6s;
 }
@@ -108,9 +120,9 @@
 /* Neural nodes */
 
 .neural-node {
-    fill: #e7a5ff;
+    fill: #8b5cf6;
 
-    filter: drop-shadow(0 0 5px #bf5aff);
+    filter: drop-shadow(0 0 5px rgba(124, 58, 237, 0.55));
 
     transform-box: fill-box;
     transform-origin: center;
@@ -140,13 +152,13 @@
     background: linear-gradient(
         90deg,
         transparent,
-        #d879ff,
-        #ffffff,
-        #d879ff,
+        #a855f7,
+        #4f46e5,
+        #a855f7,
         transparent
     );
 
-    box-shadow: 0 0 18px #bf5aff;
+    box-shadow: 0 0 18px rgba(124, 58, 237, 0.45);
 
     opacity: 0.8;
 
@@ -156,7 +168,7 @@
 /* Loading information */
 
 .loader-brand {
-    color: #d9b3ff;
+    color: var(--purple-deep, #5b21b6);
 
     font-size: 12px;
     font-weight: 700;
@@ -168,7 +180,7 @@
 }
 
 .loader-title {
-    color: #ffffff;
+    color: var(--ink, #14112b);
 
     font-size: clamp(19px, 3vw, 27px);
     font-weight: 650;
@@ -177,11 +189,11 @@
 
     margin-bottom: 12px;
 
-    text-shadow: 0 0 20px rgba(191, 90, 255, 0.4);
+    text-shadow: 0 1px 0 #fff;
 }
 
 .loader-message {
-    color: #a9a0b7;
+    color: var(--muted, #5f5a7d);
 
     font-size: 12px;
     letter-spacing: 1.5px;
@@ -229,12 +241,12 @@
 
 @keyframes brainGlow {
     from {
-        opacity: 0.08;
+        opacity: 0.12;
         transform: scale(0.85);
     }
 
     to {
-        opacity: 0.22;
+        opacity: 0.28;
         transform: scale(1.1);
     }
 }
@@ -277,4 +289,65 @@
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
     }
+}
+
+/* =====================================
+   Dark theme loader
+   ===================================== */
+
+html[data-theme="dark"] #segma-loader {
+    background:
+        radial-gradient(
+            ellipse at 50% 42%,
+            rgba(139, 92, 246, 0.22),
+            transparent 58%
+        ),
+        radial-gradient(
+            ellipse at 82% 88%,
+            rgba(6, 182, 212, 0.12),
+            transparent 46%
+        ),
+        #07050f;
+}
+
+html[data-theme="dark"] .brain-scene::before {
+    opacity: 0.24;
+}
+
+html[data-theme="dark"] .loader-brand {
+    color: #c4b5fd;
+}
+
+html[data-theme="dark"] .loader-title {
+    color: #f2eeff;
+    text-shadow: none;
+}
+
+html[data-theme="dark"] .loader-message {
+    color: #b3abc9;
+}
+
+html[data-theme="dark"] .neural-path {
+    stroke: #a78bfa;
+}
+
+html[data-theme="dark"] .neural-path.bright {
+    stroke: #c4b5fd;
+}
+
+html[data-theme="dark"] .neural-node {
+    fill: #c4b5fd;
+    filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.6));
+}
+
+html[data-theme="dark"] .brain-scan {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #c4b5fd,
+        #818cf8,
+        #c4b5fd,
+        transparent
+    );
+    box-shadow: 0 0 20px rgba(167, 139, 250, 0.5);
 }

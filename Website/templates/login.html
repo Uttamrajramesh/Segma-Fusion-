@@ -1,117 +1,57 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "auth_base.html" %}
 
+{% block title %}Sign In | SegmaFusion Lite{% endblock %}
 
-    <title>SegmaFusion | Login</title>
+{% block brand_eyebrow %}Satellite image intelligence{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+{% block form_eyebrow %}Welcome back{% endblock %}
+{% block form_title %}Sign in to your account{% endblock %}
+{% block form_text %}Use your SegmaFusion account to open the dashboard.{% endblock %}
 
-          <link rel="stylesheet"
-      href="{{ url_for('static', filename='loader.css') }}">
-</head>
+{% block form %}
+<form action="{{ url_for('login') }}" method="POST" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 
-<body>
-
-    <main class="login-page">
-
-        <section class="brand-panel">
-            <div class="brand-logo">
-    <img
-        src="{{ url_for('static', filename='logo.png') }}"
-        alt="SegmaFusion AI Logo"
+    <div class="field">
+        <label for="email">Email address</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            value="{{ email|default('') }}"
+            placeholder="you@example.com"
+            autocomplete="email"
+            maxlength="120"
+            required
         >
-</div>
+    </div>
 
-            <h1>Segma<span>Fusion</span></h1>
+    <div class="field">
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            minlength="8"
+            maxlength="128"
+            required
+        >
+    </div>
 
-            <p class="brand-subtitle">
-                AI-Powered Image Segmentation
-            </p>
+    <button type="submit" class="btn btn-primary btn-block auth-submit">
+        Sign in <span class="arrow">&rarr;</span>
+    </button>
+</form>
 
-            <div class="brand-message">
-                <span class="eyebrow">INTELLIGENCE IN EVERY PIXEL</span>
+<p class="auth-switch">
+    Don't have an account?
+    <a href="{{ url_for('register') }}">Create one</a>
+</p>
+{% endblock %}
 
-                <h2>See the world<br>in a different way.</h2>
-
-                <p>
-                    Explore intelligent satellite and medical image
-                    segmentation through one unified platform.
-                </p>
-            </div>
-
-            <div class="brand-footer">
-                SEGMAFUSION AI PLATFORM
-            </div>
-        </section>
-
-        <section class="form-panel">
-
-            <div class="login-card">
-
-                <div class="mobile-logo">SF</div>
-
-                <span class="eyebrow">WELCOME BACK</span>
-
-                <h2>Sign in to your account</h2>
-
-                <p class="form-description">
-                    Enter your credentials to access your workspace.
-                </p>
-
-                <form action="/login" method="POST">
-
-                    <label for="email">Email address</label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="you@example.com"
-                        autocomplete="email"
-                        required
-                    >
-
-                    <label for="password">Password</label>
-
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        required
-                    >
-
-                    <button type="submit" class="primary-button">
-                        Sign In <span>→</span>
-                    </button>
-
-                </form>
-
-                <div class="divider">
-                    <span>SEGMAFUSION WORKSPACE</span>
-                </div>
-
-                <p class="account-text">
-                    Don't have an account?
-                    <a href="/register">Create account</a>
-                </p>
-
-                <p class="security-note">
-                    Secure access to your image analysis workspace.
-                </p>
-
-            </div>
-
-        </section>
-
-    </main>
-{% include 'loader.html' %}
-
-<script src="{{ url_for('static', filename='loader.js') }}"></script>
-</body>
-</html>
+{% block auth_note %}
+Passwords are stored as one-way hashes. SegmaFusion never stores your
+plain password.
+{% endblock %}

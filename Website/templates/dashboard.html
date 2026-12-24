@@ -1,236 +1,231 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
 
-    <title>SegmaFusion | Dashboard</title>
+{% block title %}Dashboard | SegmaFusion Lite{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block heading %}Overview{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+{% block content %}
 
-          <link rel="stylesheet"
-      href="{{ url_for('static', filename='loader.css') }}">
-</head>
+<!-- Welcome -->
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">Your satellite AI workspace</span>
 
-<body class="dashboard-body">
+        <h1>
+            Welcome back,<br>
+            <span class="accent">{{ session["user_name"] }}.</span>
+        </h1>
 
-    <div class="dashboard-layout">
+        <p>
+            Run pixel-level land-cover segmentation on satellite imagery,
+            inspect the DeepGlobe dataset and review your past analyses.
+        </p>
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
+        <div class="hero-actions">
+            <a href="{{ url_for('satellite') }}" class="btn btn-primary">
+                Upload satellite image <span class="arrow">&rarr;</span>
+            </a>
+            <a href="{{ url_for('dataset') }}" class="btn btn-secondary">
+                Explore dataset
+            </a>
+        </div>
+    </div>
+</section>
 
-     <a href="/dashboard" class="sidebar-brand">
-    <img
-        src="{{ url_for('static', filename='logo.png') }}"
-        alt="SegmaFusion AI Logo"
-        class="sidebar-logo"
-    >
-    <span>Segma<span class="purple-text">Fusion</span></span>
-</a>
+<!-- Real statistics -->
+<section class="stats-grid" aria-label="Workspace statistics">
 
-            <p class="sidebar-label">WORKSPACE</p>
+    <article class="stat-card">
+        <p class="stat-label">Dataset samples</p>
+        <p class="stat-value">{{ dataset_count }}</p>
+        <p class="stat-meta">Matched DeepGlobe image + mask pairs</p>
+    </article>
 
-            <nav class="sidebar-nav">
-                <a href="/dashboard" class="nav-item active">
-                    <span>▦</span> Dashboard
-                </a>
+    <article class="stat-card">
+        <p class="stat-label">Your analyses</p>
+        <p class="stat-value">{{ prediction_count }}</p>
+        <p class="stat-meta">Completed segmentation runs saved to your account</p>
+    </article>
 
-                <a href="/satellite" class="nav-item">
-                    <span>◈</span> Satellite AI
-                </a>
+    <article class="stat-card">
+        <p class="stat-label">Land-cover classes</p>
+        <p class="stat-value">7</p>
+        <p class="stat-meta">Urban, agriculture, rangeland, forest, water, barren, unknown</p>
+    </article>
 
-                <a href="#medical" class="nav-item">
-                    <span>✳</span> Medical AI
-                    <span class="nav-badge">Soon</span>
-                </a>
-            </nav>
+    <article class="stat-card">
+        <p class="stat-label">Model status</p>
+        {% if model_available %}
+            <p class="stat-value">Ready</p>
+            <p class="stat-meta">
+                <span class="badge badge-success"><span class="dot dot-ok"></span> U-Net loaded on demand</span>
+            </p>
+        {% else %}
+            <p class="stat-value">Missing</p>
+            <p class="stat-meta">
+                <span class="badge badge-warning">Model file not found</span>
+            </p>
+        {% endif %}
+    </article>
 
-            <div class="sidebar-bottom">
-                <div class="sidebar-status">
-                    <span class="status-dot"></span>
-                    <div>
-                        <strong>AI Workspace</strong>
-                        <p>Platform ready</p>
-                    </div>
+</section>
+
+<!-- Quick actions + project information -->
+<section class="section">
+    <div class="grid-two">
+
+        <div class="card">
+            <div class="card-title">
+                <div>
+                    <h2>Workspace tools</h2>
+                    <p>The two modules supported by this project.</p>
                 </div>
-
-                <a href="/logout" class="nav-item logout-link">
-                    <span>↪</span> Logout
-                </a>
             </div>
 
-        </aside>
+            <div class="quick-grid">
 
-        <!-- Main content -->
-        <main class="main-content">
+                <a href="{{ url_for('satellite') }}" class="quick-card">
+                    <span class="quick-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3 3 8l9 5 9-5-9-5Z"/>
+                            <path d="m3 13 9 5 9-5"/>
+                        </svg>
+                    </span>
+                    <h3>Satellite Segmentation</h3>
+                    <p>Upload an image and run the trained U-Net to get a mask, overlay and class distribution.</p>
+                    <span class="btn btn-cyan btn-sm">Open module <span class="arrow">&rarr;</span></span>
+                </a>
 
-            <!-- Top navigation -->
-            <header class="topbar">
+                <a href="{{ url_for('dataset') }}" class="quick-card">
+                    <span class="quick-icon cyan" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 3 3 5.2v15.6L9 18.6l6 2.2 6-2.2V3l-6 2.2-6-2.2Z"/>
+                            <path d="M9 3v15.6M15 5.2v15.6"/>
+                        </svg>
+                    </span>
+                    <h3>Dataset Explorer</h3>
+                    <p>Compare satellite tiles with their ground-truth masks and read the class colour legend.</p>
+                    <span class="btn btn-secondary btn-sm">Browse dataset <span class="arrow">&rarr;</span></span>
+                </a>
+
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
                 <div>
-                    <p class="breadcrumb">Workspace / Dashboard</p>
-                    <h2>Overview</h2>
+                    <h2>Project information</h2>
+                    <p>Configuration used by this workspace.</p>
                 </div>
+                <span class="badge badge-purple">Lite</span>
+            </div>
 
-                <div class="topbar-user">
-                    <div class="user-avatar">
-                        {{ session["user_name"][0]|upper }}
-                    </div>
-
-                    <div class="user-details">
-                        <strong>{{ session["user_name"] }}</strong>
-                        <span>SegmaFusion User</span>
-                    </div>
+            <dl class="info-list">
+                <div>
+                    <dt>Architecture</dt>
+                    <dd>U-Net CNN</dd>
                 </div>
-            </header>
-
-            <!-- Welcome banner -->
-            <section class="welcome-banner">
-                <div class="welcome-content">
-                    <span class="eyebrow">YOUR AI WORKSPACE</span>
-
-                    <h1>
-                        Welcome back,<br>
-                        <span>{{ session["user_name"] }}.</span>
-                    </h1>
-
-                    <p>
-                        Turn complex images into meaningful insights
-                        with AI-powered segmentation.
-                    </p>
+                <div>
+                    <dt>Training dataset</dt>
+                    <dd>DeepGlobe Land Cover</dd>
                 </div>
-
-                <div class="banner-decoration">
-                    <div class="orbit orbit-one"></div>
-                    <div class="orbit orbit-two"></div>
-                    <div class="orbit-center">SF</div>
+                <div>
+                    <dt>Model input</dt>
+                    <dd>256 × 256 × 3</dd>
                 </div>
-            </section>
-
-            <!-- Statistics -->
-            <section class="stats-grid">
-
-                <article class="stat-card">
-                    <div class="stat-icon purple-icon">◈</div>
-                    <p>AI MODULES</p>
-                    <h3>02</h3>
-                    <span class="stat-caption">Satellite and Medical</span>
-                </article>
-
-                <a href="{{ url_for('dataset') }}"
-   class="stat-card"
-   style="display: block; color: inherit; text-decoration: none; cursor: pointer;">
-
-    <div class="stat-icon green-icon">▧</div>
-
-    <p>DATASET</p>
-
-    <h3>DeepGlobe</h3>
-
-    <span class="stat-caption">Satellite training dataset</span>
-
-    <span style="display: block; margin-top: 12px; color: #a78bfa;">
-        Explore Dataset →
-    </span>
-
-</a>
-
-                <article class="stat-card">
-                    <div class="stat-icon blue-icon">◎</div>
-                    <p>PLATFORM</p>
-                    <h3>AI Vision</h3>
-                    <span class="stat-caption">Image segmentation workspace</span>
-                </article>
-
-            </section>
-
-            <!-- AI services -->
-            <section class="services-section">
-
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">EXPLORE YOUR TOOLS</p>
-                        <h2>Choose your AI workspace</h2>
-                    </div>
-
-                    <span class="section-count">02 MODULES</span>
+                <div>
+                    <dt>Model output</dt>
+                    <dd>256 × 256 × 7</dd>
                 </div>
-
-                <div class="services-grid">
-
-                    <!-- Satellite -->
-                    <article class="service-card satellite-card">
-
-                        <div class="service-card-top">
-                            <div class="service-icon satellite-icon">◈</div>
-                            <span class="available-badge">
-                                <span class="status-dot"></span>
-                                Primary module
-                            </span>
-                        </div>
-
-                        <h3>Satellite Segmentation</h3>
-
-                        <p class="service-description">
-                            Analyze satellite imagery and identify
-                            land-cover regions using pixel-level AI.
-                        </p>
-
-                        <div class="feature-tags">
-                            <span>U-Net CNN</span>
-                            <span>DeepGlobe</span>
-                            <span>Land Cover</span>
-                        </div>
-
-                        <a href="/satellite" class="service-button">
-                            Open Satellite AI <span>↗</span>
-                        </a>
-
-                    </article>
-
-                    <!-- Medical -->
-                    <article class="service-card medical-card" id="medical">
-
-                        <div class="service-card-top">
-                            <div class="service-icon medical-icon">✳</div>
-                            <span class="coming-badge">Coming soon</span>
-                        </div>
-
-                        <h3>Medical Segmentation</h3>
-
-                        <p class="service-description">
-                            A dedicated workspace for segmenting
-                            relevant structures in supported medical images.
-                        </p>
-
-                        <div class="feature-tags">
-                            <span>Medical Imaging</span>
-                            <span>AI Analysis</span>
-                        </div>
-
-                        <button class="service-button disabled-button"
-                                disabled>
-                            Under development
-                        </button>
-
-                    </article>
-
+                <div>
+                    <dt>Model file</dt>
+                    <dd>{{ model_filename }}</dd>
                 </div>
-
-            </section>
-
-            <footer class="dashboard-footer">
-                <span>SegmaFusion AI Platform</span>
-                <span>Satellite segmentation development workspace</span>
-            </footer>
-
-        </main>
+                <div>
+                    <dt>Database</dt>
+                    <dd>SQLite · local</dd>
+                </div>
+            </dl>
+        </div>
 
     </div>
+</section>
 
-     <script src="{{ url_for('static', filename='script.js') }}"></script>
-{% include 'loader.html' %}
+<!-- Recent analyses -->
+<section class="section">
+    <div class="card">
+        <div class="card-title">
+            <div>
+                <h2>Your recent analyses</h2>
+                <p>Prediction history for {{ session["user_name"] }}.</p>
+            </div>
+            {% if prediction_count %}
+                <span class="section-count">{{ prediction_count }} saved</span>
+            {% endif %}
+        </div>
 
-<script src="{{ url_for('static', filename='loader.js') }}"></script>
-</body>
-</html>
+        {% if recent_predictions %}
+            <ul class="recent-list">
+                {% for item in recent_predictions %}
+                    <li>
+                        <a class="recent-item" href="{{ url_for('results', prediction_id=item.id) }}">
+                            <img
+                                class="recent-thumb"
+                                src="{{ url_for('static', filename=item.mask_image) }}"
+                                alt="Predicted mask for analysis {{ item.id }}"
+                                loading="lazy"
+                            >
+                            <span class="recent-body">
+                                <strong>Analysis #{{ item.id }} · {{ item.dominant_class }}</strong>
+                                <span>{{ item.created_display }} · {{ item.dominant_percent }}% of pixels</span>
+                            </span>
+                            <span class="recent-arrow" aria-hidden="true">&rarr;</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <h3>No analyses yet</h3>
+                <p>
+                    Upload your first satellite image to create a segmentation
+                    result with a predicted mask and class distribution.
+                </p>
+                <a href="{{ url_for('satellite') }}" class="btn btn-primary btn-sm">
+                    Run first segmentation
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Class legend -->
+<section class="section">
+    <div class="card">
+        <div class="card-title">
+            <div>
+                <h2>Land-cover class palette</h2>
+                <p>Colours used by both the DeepGlobe masks and predicted results.</p>
+            </div>
+            <span class="badge badge-purple">7 classes</span>
+        </div>
+
+        <div class="legend-grid">
+            {% for item in land_cover_classes %}
+                <div class="legend-item">
+                    <span
+                        class="swatch {{ 'swatch-dark' if item.name == 'Unknown' }}"
+                        style="background: {{ item.color }};"
+                        aria-hidden="true"
+                    ></span>
+                    <span>
+                        <strong>{{ item.name }}</strong>
+                        <span>{{ item.description }}</span>
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

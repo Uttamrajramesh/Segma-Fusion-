@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ code }} | SegmaFusion Lite</title>
+    <meta name="theme-color" content="#fbfaff">
+    <script>
+        (function () {
+            var theme = "light";
+            try {
+                var saved = localStorage.getItem("segma-theme");
+                if (saved === "dark" || saved === "light") theme = saved;
+            } catch (error) {}
+            document.documentElement.setAttribute("data-theme", theme);
+            document.documentElement.style.colorScheme = theme;
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
+    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
+</head>
+
+<body class="error-page">
+
+<button
+    class="theme-toggle theme-toggle--floating"
+    type="button"
+    data-theme-toggle
+    aria-label="Switch to dark theme"
+    aria-pressed="false"
+    title="Switch to dark theme"
+>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.7 8.7 0 1 0 10.9 10.9Z"/>
+    </svg>
+</button>
+
+<main class="error-card">
+    <div class="error-brand">
+        <img src="{{ url_for('static', filename='logo.svg') }}" alt="SegmaFusion logo">
+        <span>SegmaFusion Lite</span>
+    </div>
+
+    <p class="error-code">{{ code }}</p>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+
+    <div class="error-actions">
+        {% if session.get("user_id") %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Back to dashboard</a>
+            <a href="{{ url_for('satellite') }}" class="btn btn-secondary">Satellite Segmentation</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Sign in</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Create account</a>
+        {% endif %}
+    </div>
+</main>
+
+<script src="{{ url_for('static', filename='theme.js', v='1') }}"></script>
+
+</body>
+</html>

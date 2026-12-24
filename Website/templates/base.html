@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SegmaFusion Lite — AI-powered satellite image segmentation with U-Net and the DeepGlobe land-cover dataset.">
+
+    <title>{% block title %}SegmaFusion Lite{% endblock %}</title>
+
+    <meta name="theme-color" content="#fbfaff">
+    <script>
+        (function () {
+            var theme = "light";
+            try {
+                var saved = localStorage.getItem("segma-theme");
+                if (saved === "dark" || saved === "light") theme = saved;
+            } catch (error) {}
+            document.documentElement.setAttribute("data-theme", theme);
+            document.documentElement.style.colorScheme = theme;
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
+    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='loader.css', v='6') }}">
+    {% block head %}{% endblock %}
+</head>
+
+<body class="app-body">
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+
+        <a class="brand" href="{{ url_for('dashboard') }}">
+            <img
+                class="brand-mark"
+                src="{{ url_for('static', filename='logo.svg') }}"
+                alt="SegmaFusion logo"
+            >
+            <span class="brand-text">
+                <span class="brand-name">Segma<span>Fusion</span></span>
+                <span class="brand-tag">Satellite AI · Lite</span>
+            </span>
+        </a>
+
+        <p class="nav-label">Workspace</p>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link {{ 'is-active' if active_page == 'dashboard' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('satellite') }}"
+               class="nav-link {{ 'is-active' if active_page == 'satellite' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 3 8l9 5 9-5-9-5Z"/>
+                    <path d="m3 13 9 5 9-5"/>
+                    <path d="m3 18 9 5 9-5"/>
+                </svg>
+                <span>Satellite Segmentation</span>
+            </a>
+
+            <a href="{{ url_for('dataset') }}"
+               class="nav-link {{ 'is-active' if active_page == 'dataset' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 3 3 5.2v15.6L9 18.6l6 2.2 6-2.2V3l-6 2.2-6-2.2Z"/>
+                    <path d="M9 3v15.6M15 5.2v15.6"/>
+                </svg>
+                <span>Dataset Explorer</span>
+            </a>
+
+            {% if last_prediction_id %}
+            <a href="{{ url_for('latest_results') }}"
+               class="nav-link {{ 'is-active' if active_page == 'results' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/>
+                </svg>
+                <span>Latest Result</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <p class="nav-label">Account</p>
+
+        <a href="{{ url_for('logout') }}" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <path d="m16 17 5-5-5-5"/>
+                <path d="M21 12H9"/>
+            </svg>
+            <span>Logout</span>
+        </a>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-card">
+            <div class="sidebar-card-row">
+                <span class="dot {{ 'dot-ok' if model_available else 'dot-bad' }}"></span>
+                <strong>U-Net model</strong>
+            </div>
+            <p>
+                {% if model_available %}
+                    Ready for inference · 7 land-cover classes
+                {% else %}
+                    Model file not found. Check the models folder.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="avatar">{{ session["user_name"][0]|upper }}</div>
+            <div>
+                <strong>{{ session["user_name"] }}</strong>
+                <span>SegmaFusion member</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main -->
+    <main class="main" id="main-content">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button
+                    type="button"
+                    class="menu-button"
+                    id="menuButton"
+                    aria-label="Open navigation"
+                    aria-controls="sidebar"
+                    aria-expanded="false"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <div>
+                    <p class="breadcrumb">Workspace / {% block breadcrumb %}Dashboard{% endblock %}</p>
+                    <h1 class="topbar-title">{% block heading %}Dashboard{% endblock %}</h1>
+                </div>
+            </div>
+
+            <div class="topbar-user">
+                <button
+                    class="theme-toggle"
+                    type="button"
+                    data-theme-toggle
+                    aria-label="Switch to dark theme"
+                    aria-pressed="false"
+                    title="Switch to dark theme"
+                >
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4.2"/>
+                        <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.7 8.7 0 1 0 10.9 10.9Z"/>
+                    </svg>
+                </button>
+                <span class="topbar-chip">
+                    <span class="dot {{ 'dot-ok' if model_available else 'dot-bad' }}"></span>
+                    {{ 'U-Net ready' if model_available else 'Model missing' }}
+                </span>
+                <div class="avatar">{{ session["user_name"][0]|upper }}</div>
+                <div class="topbar-user-text">
+                    <strong>{{ session["user_name"] }}</strong>
+                    <span>Satellite AI workspace</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="page">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack" id="flashStack">
+                        {% for category, message in messages %}
+                            {% set flash_class = category if category in ["success", "error", "warning", "info"] else "info" %}
+                            <div class="flash flash-{{ flash_class }}" role="status">
+                                <span>{{ message }}</span>
+                                <button type="button" class="flash-close" aria-label="Dismiss message">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+            <footer class="page-footer">
+                <span>SegmaFusion Lite · Satellite image intelligence</span>
+                <span>DeepGlobe · U-Net · 7 land-cover classes</span>
+            </footer>
+
+        </div>
+    </main>
+
+</div>
+
+{% include 'loader.html' %}
+
+<script src="{{ url_for('static', filename='theme.js', v='1') }}"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script src="{{ url_for('static', filename='loader.js', v='5') }}"></script>
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

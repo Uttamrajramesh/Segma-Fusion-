@@ -6,6 +6,8 @@
     }
 
     const message = loader.querySelector(".loader-message");
+    const startedAt = performance.now();
+    const MIN_VISIBLE_MS = 700;
     let hideTimer;
 
     function showLoader(text) {
@@ -29,19 +31,26 @@
 
         clearTimeout(hideTimer);
         loader.classList.remove("loader-hidden");
+        loader.classList.add("is-visible");
         loader.setAttribute("aria-hidden", "false");
     }
 
     function hideLoader() {
         clearTimeout(hideTimer);
 
+        loader.classList.remove("is-visible");
         loader.classList.add("loader-hidden");
         loader.setAttribute("aria-hidden", "true");
     }
 
-    // Hide the loader when the page has finished loading.
+    // Show the animated splash while the first page paints.
+    showLoader("Preparing your workspace");
+
+    // Hide it when the page has loaded, keeping it on screen just long
+    // enough to avoid a distracting flash on very fast loads.
     window.addEventListener("load", () => {
-        hideTimer = setTimeout(hideLoader, 5000);
+        const elapsed = performance.now() - startedAt;
+        hideTimer = setTimeout(hideLoader, Math.max(0, MIN_VISIBLE_MS - elapsed));
     });
 
     // Show the loader during navigation to another local page.
@@ -82,10 +91,15 @@
     });
 
     // Show the loader when a valid form is submitted.
+    // Forms marked data-no-loader manage their own progress UI.
     document.addEventListener("submit", (event) => {
         const form = event.target;
 
         if (!(form instanceof HTMLFormElement)) {
+            return;
+        }
+
+        if (event.defaultPrevented || form.dataset.noLoader === "true") {
             return;
         }
 
@@ -96,9 +110,11 @@
         showLoader("Preparing your workspace");
     });
 
-    // Hide the loader when returning through browser navigation.
-    window.addEventListener("pageshow", () => {
-        hideLoader();
+    // Hide the loader when returning through browser history navigation.
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            hideLoader();
+        }
     });
 
     // Allow other scripts to control the loader.

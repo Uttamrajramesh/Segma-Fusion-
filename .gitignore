@@ -1,6 +1,7 @@
 # Python virtual environment
 
 .venv/
+.venv_old/
 venv/
 env/
 
@@ -23,9 +24,12 @@ Dataaset/
 Website/segmafusion.db
 Website/uploads/*
 
-# Uploaded images
+# Uploaded images and generated output
 
 Website/uploads/*
+Website/static/dataset_thumbs/
+Website/static/results/
+results/
 
 # Secrets
 

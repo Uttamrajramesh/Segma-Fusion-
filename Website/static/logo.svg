@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SegmaFusion logo">
+  <defs>
+    <linearGradient id="sfLogo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset=".55" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#sfLogo)"/>
+  <circle cx="32" cy="32" r="15.5" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="1.5"/>
+  <ellipse cx="32" cy="32" rx="22" ry="9.5" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="2.2" transform="rotate(-28 32 32)"/>
+  <circle cx="32" cy="32" r="8.4" fill="#ffffff"/>
+  <path d="M35.7 32 29.4 35.8v-7.6L35.7 32Z" fill="#6d28d9"/>
+  <circle cx="48.2" cy="20.3" r="3.4" fill="#67e8f9"/>
+</svg>

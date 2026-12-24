@@ -1,116 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "auth_base.html" %}
 
-    <title>SegmaFusion | Create Account</title>
+{% block title %}Create Account | SegmaFusion Lite{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% block brand_eyebrow %}Your AI workspace{% endblock %}
+{% block brand_title %}Turn imagery<br>into <span>answers.</span>{% endblock %}
+{% block brand_text %}
+Create an account to explore the DeepGlobe dataset, upload satellite
+tiles and run the trained U-Net segmentation model.
+{% endblock %}
 
-<body>
+{% block form_eyebrow %}Get started{% endblock %}
+{% block form_title %}Create your account{% endblock %}
+{% block form_text %}It takes less than a minute. All fields are required.{% endblock %}
 
-    <main class="login-page">
+{% block form %}
+<form action="{{ url_for('register') }}" method="POST" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 
-        <section class="brand-panel">
+    <div class="field">
+        <label for="name">Full name</label>
+        <input
+            type="text"
+            id="name"
+            name="name"
+            value="{{ name|default('') }}"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            minlength="2"
+            maxlength="80"
+            required
+        >
+    </div>
 
-            <div class="brand-logo">SF</div>
+    <div class="field">
+        <label for="email">Email address</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            value="{{ email|default('') }}"
+            placeholder="you@example.com"
+            autocomplete="email"
+            maxlength="120"
+            required
+        >
+    </div>
 
-            <h1>Segma<span>Fusion</span></h1>
+    <div class="field">
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="128"
+            required
+        >
+        <p class="field-hint">Use at least 8 characters.</p>
+    </div>
 
-            <p class="brand-subtitle">
-                AI-Powered Image Segmentation
-            </p>
+    <div class="field">
+        <label for="confirm_password">Confirm password</label>
+        <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="128"
+            required
+        >
+    </div>
 
-            <div class="brand-message">
-                <span class="eyebrow">YOUR AI WORKSPACE</span>
+    <button type="submit" class="btn btn-primary btn-block auth-submit">
+        Create account <span class="arrow">&rarr;</span>
+    </button>
+</form>
 
-                <h2>Turn images<br>into insights.</h2>
+<p class="auth-switch">
+    Already have an account?
+    <a href="{{ url_for('login') }}">Sign in</a>
+</p>
+{% endblock %}
 
-                <p>
-                    Explore satellite and medical image segmentation
-                    through one intelligent platform.
-                </p>
-            </div>
-
-            <div class="brand-footer">
-                SEGMAFUSION AI PLATFORM
-            </div>
-
-        </section>
-
-        <section class="form-panel">
-
-            <div class="login-card">
-
-                <div class="mobile-logo">SF</div>
-
-                <span class="eyebrow">GET STARTED</span>
-
-                <h2>Create your account</h2>
-
-                <p class="form-description">
-                    Join SegmaFusion and explore AI image segmentation.
-                </p>
-
-                <form action="/register" method="POST">
-
-                    <label for="name">Full name</label>
-
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        placeholder="Enter your full name"
-                        autocomplete="name"
-                        required
-                    >
-
-                    <label for="email">Email address</label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="you@example.com"
-                        autocomplete="email"
-                        required
-                    >
-
-                    <label for="password">Password</label>
-
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Create a password"
-                        autocomplete="new-password"
-                        minlength="8"
-                        required
-                    >
-
-                    <button type="submit" class="primary-button">
-                        Create Account <span>→</span>
-                    </button>
-
-                </form>
-
-                <p class="account-text" style="margin-top: 25px;">
-                    Already have an account?
-                    <a href="/">Sign in</a>
-                </p>
-
-                <p class="security-note">
-                    Your AI workspace starts here.
-                </p>
-
-            </div>
-
-        </section>
-
-    </main>
-
-</body>
-</html>
+{% block auth_note %}
+Your password is hashed with Werkzeug's secure password hashing before it
+is stored in the local SQLite database.
+{% endblock %}
