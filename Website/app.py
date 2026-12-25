@@ -183,6 +183,7 @@ def initialize_database():
 initialize_database()
 
 
+
 # ============================================================
 # Helpers
 # ============================================================
@@ -196,6 +197,7 @@ def login_required(view):
         return view(*args, **kwargs)
 
     return wrapped_view
+
 
 
 def csrf_token():

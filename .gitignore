@@ -1,43 +1,31 @@
-# Python virtual environment
+# Python
+__pycache__/
+*.py[cod]
 
+# Virtual environment
 .venv/
-.venv_old/
 venv/
 env/
 
-# VS Code settings
-
-.vscode/
-
 # Dataset
-
 Dataset/
-Dataaset/
 
-# Python cache
-
-**pycache**/
-*.py[cod]
-
-# Local database
-
+# Database
 Website/segmafusion.db
+
+# Uploads
 Website/uploads/*
 
-# Uploaded images and generated output
-
-Website/uploads/*
-Website/static/dataset_thumbs/
+# Generated results
 Website/static/results/
+Website/static/dataset_thumbs/
 results/
 
-# Secrets
-
+# Environment secrets
 .env
 .env.*
 
-# Model files
-
+# Trained models
 *.h5
 *.keras
 *.pth
