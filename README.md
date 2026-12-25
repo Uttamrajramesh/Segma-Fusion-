@@ -6,10 +6,6 @@ The system uses a trained U-Net model to perform pixel-level segmentation of sat
 
 It provides an interactive web application where users upload satellite images, execute AI-based segmentation and visualize the predicted results.
 
-### Project Highlights
-
-\<table> \<tr> \<td align="center" width="33%"> \<h2>🛰️\</h2> \<b>Satellite Intelligence\</b> \<br>Satellite image analysis \</td> \<td align="center" width="33%"> \<h2>🧠\</h2> \<b>Deep Learning\</b> \<br>U-Net segmentation \</td> \<td align="center" width="33%"> \<h2>📊\</h2> \<b>Visual Analytics\</b> \<br>Land-cover distribution \</td> \</tr> \</table>
-
 ---
 
 ## 🟣 02. Core Features
@@ -41,6 +37,7 @@ The trained model identifies seven land-cover categories.
 |   06  | Barren Land         | ⬜ White        |
 |   07  | Unknown             | ⬛ Black        |
 
+---
 
 ## ⚡ 04. Technology Stack
 
@@ -120,7 +117,7 @@ Dataset directory:
 ```text
 Dataset/DeepGlobe/train/
 ```
-
+---
 
 ## 🔄 07 Application Workflow
 
@@ -151,7 +148,7 @@ Dataset/DeepGlobe/train/
            ▼
     FINAL OUTPUT
 ```
-
+---
 
 ## 🔮 08. Future Development
 
